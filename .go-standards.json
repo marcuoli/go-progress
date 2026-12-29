@@ -1,0 +1,12 @@
+{
+  "includeTests": true,
+  "noReplace": true,
+  "rules": [
+    {"id":"duplicate","kind":"duplicate-code"},
+    {"id":"reuse","kind":"reuse-candidate"},
+    {"id":"layers","kind":"package-boundary","in":["internal/fill"],"values":["github.com/marcuoli/go-progress/panel","github.com/marcuoli/go-progress/examples","github.com/marcuoli/go-textoutput"]},
+    {"id":"panel-api","kind":"package-boundary","in":["panel"],"values":["github.com/marcuoli/go-progress/internal","github.com/marcuoli/go-progress/examples"]},
+    {"id":"fill-deps","kind":"transitive","in":["internal/fill"],"values":["panel","examples","github.com/marcuoli/go-textoutput"]},
+    {"id":"demo-api","kind":"package-boundary","in":["examples"],"values":["github.com/marcuoli/go-progress/internal"]}
+  ]
+}

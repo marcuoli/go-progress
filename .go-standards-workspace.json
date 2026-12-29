@@ -1,0 +1,9 @@
+{
+  "roots": ["progress", "textoutput"],
+  "includeTests": true,
+  "rules": [
+    {"id":"projects","kind":"cross-project-duplication","in":["progress","textoutput"]},
+    {"id":"labels","kind":"prefer-shared","in":["progress"],"reference":"textoutput/display","package":"github.com/marcuoli/go-textoutput/display","values":["TargetLabel"]},
+    {"id":"tables","kind":"prefer-shared","in":["progress"],"reference":"textoutput/table","package":"github.com/marcuoli/go-textoutput/table","values":["WriteSpaceTable"]}
+  ]
+}

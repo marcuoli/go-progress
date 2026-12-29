@@ -124,3 +124,34 @@ go test -race ./...
 ~~~
 
 Race checks require a supported native target and a C compiler.
+## Maintainer validation
+
+Before integration, run the public verification workflow's checks and the
+following required offline gate from the module root with GOWORK=off.
+Cache dependencies first. Set GO_STANDARDS to the absolute path of the
+go-standards v0.3.0 CLI for Windows or Linux amd64. The test verifies the
+platform digest before executing a private temporary copy.
+
+Install the matching private `registry.json` beside the executable in a
+trusted read-only directory. The gate checks its SHA-256 and requires exact
+entries for `go-progress`, `display`, `table`. Keep the inventory
+outside the repository. Verify API compatibility at the pinned SDK version
+separately.
+
+```sh
+go mod verify
+go test -count=1 -v -run '^TestStandards$' . -args -standards
+```
+
+Ordinary builds and tests need no scanner. The local policy includes tests
+and all build variants, rejects module replacements and duplicate blocks,
+and reports cross-directory reuse suggestions separately. Examples use the
+public API. The standalone panel stays independent of internal fillers,
+and fillers stay independent of panel, examples and text formatting.
+
+The workspace policy compares temporary Go sources from this module and
+the selected go-textoutput module in the local cache. It checks for copies
+of display.TargetLabel and table.WriteSpaceTable, which own short label
+normalization and space-aligned tables. Matching is structural. Review
+advisories even when the gate passes. Missing tools, incomplete scans and
+violations fail validation.
