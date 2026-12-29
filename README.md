@@ -129,8 +129,22 @@ Race checks require a supported native target and a C compiler.
 Before integration, run the public verification workflow's checks and the
 following required offline gate from the module root with GOWORK=off.
 Cache dependencies first. Set GO_STANDARDS to the absolute path of the
-go-standards v0.3.0 CLI for Windows or Linux amd64. The test verifies the
+go-standards v0.6.0 CLI for Windows or Linux amd64. The test verifies the
 platform digest before executing a private temporary copy.
+
+Required maintainer step: set GO_STANDARDS_RUNNER to the absolute path of
+scripts/unused.py from the verified private go-standards v0.6.0 tag and
+GO_STANDARDS_TOOLS to its trusted analyzer directory. Use Go 1.27.5 on PATH,
+Python 3.9+ (python on Windows, python3 on Linux), cached dependencies and
+a project-specific STATICCHECK_CACHE. Follow the tagged README for tool pins,
+including its separate ineffassign module. Keep the runner, tools, registry
+and output outside public source and logs.
+
+The full gate runs Staticcheck U1000 and ineffassign across the active module,
+including tests. It runs deadcode when there are main packages, including
+examples. Review non-main reachability with API owners. It cannot prove an
+API is unused elsewhere. Exit 1 from the runner means findings and exit 2
+means incomplete analysis. Report these separately from policy findings.
 
 Install the matching private `registry.json` beside the executable in a
 trusted read-only directory. The gate checks its SHA-256 and requires exact
@@ -155,3 +169,29 @@ of display.TargetLabel and table.WriteSpaceTable, which own short label
 normalization and space-aligned tables. Matching is structural. Review
 advisories even when the gate passes. Missing tools, incomplete scans and
 violations fail validation.
+
+### Optional private health report
+
+After the standards gate, place the matching native standards-index asset
+beside the CLI. With the same environment and a trusted v0.6.0 scripts
+directory, run `python -B scripts/health_check.py PRIVATE_OUTPUT` on Windows
+or use python3 on Linux. Choose a fresh external directory per platform.
+The command runs offline coverage with CGO disabled and writes the profile,
+manifest, JSON and SARIF there. Add `--baseline PRIOR_JSON` only for a
+comparable snapshot. Exit 1 indicates findings and 2 incomplete analysis.
+Keep reports private. Example reachability alone cannot establish API usage.
+
+### Optional private timing review
+
+After warming the compiler cache with the standards and health checks,
+run `python -B scripts/performance_check.py PRIVATE_OUTPUT --host HOST_CLASS`
+from the clean module root with the same trusted v0.6.0 scripts. Use python3
+on Linux. Health uses the pinned registry contracts. Timing measures two
+uncached TestStandards runs, while source suggestions cover the module.
+The 15-second package and 30-second wall budgets are initial advisory
+thresholds. They do not establish regressions or savings.
+
+Supply distinct comparable reports via repeated `--baseline FILE` or
+same-revision `--peer FILE`. Use `--benchmark FILE` and repeated
+`--profile NAME=FILE` for existing inputs described in PERFORMANCE.md.
+Keep events, stderr, statuses and JSON, Markdown and SARIF reports private.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.2
+
+- Upgrade maintainer checks to go-standards v0.6.0 with unused-code analysis.
+- Add optional private reports for test timing, coverage and package contracts.
+
 ## v0.1.1
 
 - Add offline maintainer checks for duplicate code, shared APIs and package boundaries.

@@ -17,10 +17,10 @@ var standards = flag.Bool("standards", false, "require the offline maintainer sc
 
 // Stage the bytes we hashed so replacing the input cannot change the command.
 func stageScanner(dir, source string) (string, error) {
-	const version = "v0.3.0"
+	const version = "v0.6.0"
 	hashes := map[string]string{
-		"windows/amd64": "c32aa03684226d13a0ab1815650c5874e4cea585154a9acf24a5e53c5aa1fc33",
-		"linux/amd64":   "129659cc42c5ae06d4247bc4a9271e97584b2b80ef0886819486df7aa2dad137",
+		"windows/amd64": "1ae0ac48c55a39cfecf06e30ffd5173f1213d97a076b9aed33e6bed1ece44318",
+		"linux/amd64":   "0858a002ea62cc0e3f39db092623966cbc65bb15e22c959ea0d9cce57ba66df5",
 	}
 	if !filepath.IsAbs(source) {
 		return "", fmt.Errorf("GO_STANDARDS must be an absolute path")
@@ -101,7 +101,7 @@ func TestStandards(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fmt.Sprintf("%x", sha256.Sum256(inventory)) != "1514e07f29539d6af41946c9e0a73712cbf82e28833164d99ad65d28ea7c8a4e" {
+	if fmt.Sprintf("%x", sha256.Sum256(inventory)) != "f7d5ebdc1695c022e3cda1079fd5e54e0b8c47249aff21b20edfc1e9573d71e0" {
 		t.Fatal("go-standards registry checksum mismatch")
 	}
 	registry := filepath.Join(t.TempDir(), "registry.json")
@@ -117,6 +117,24 @@ func TestStandards(t *testing.T) {
 			t.Fatalf("cannot verify ownership of %s: %v", pkg, err)
 		}
 	}
+	t.Run("unused", func(t *testing.T) {
+		// Run separately from the syntax scan because this loads the selected module.
+		runner, tools := os.Getenv("GO_STANDARDS_RUNNER"), os.Getenv("GO_STANDARDS_TOOLS")
+		if !filepath.IsAbs(runner) || !filepath.IsAbs(tools) {
+			t.Fatal("set absolute GO_STANDARDS_RUNNER and GO_STANDARDS_TOOLS paths")
+		}
+		python := "python3"
+		if runtime.GOOS == "windows" {
+			python = "python"
+		}
+		check := exec.CommandContext(t.Context(), python, "-I", "-B", runner,
+			"--root", ".", "--cli", tool, "--registry", registry, "--tools", tools)
+		out, err := check.CombinedOutput()
+		t.Logf("unused-code gate: %s", out)
+		if err != nil {
+			t.Fatalf("unused-code gate failed: %v", err)
+		}
+	})
 	scan := func(root, policy string, want int, markers ...string) {
 		t.Helper()
 		cmd := exec.Command(tool, "-root", root, "-policy", policy)
